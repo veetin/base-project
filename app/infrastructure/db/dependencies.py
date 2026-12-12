@@ -1,3 +1,4 @@
+from contextlib import suppress
 from typing import AsyncGenerator
 
 from sqlalchemy.ext.asyncio import (
@@ -34,10 +35,8 @@ async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
             yield session
             await session.commit()
         except Exception:
-            try:
+            with suppress(Exception):
                 await session.rollback()
-            except Exception:
-                pass
             raise
         finally:
             await session.close()
